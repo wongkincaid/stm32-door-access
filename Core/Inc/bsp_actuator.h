@@ -5,6 +5,7 @@
 
 void BSP_Actuator_Init(void);
 void BSP_LED_Set(uint8_t on);
+void BSP_LED_Toggle(void);
 void BSP_Lock_Set(uint8_t unlock);
 void BSP_Buzzer_Set(uint8_t on);
 void BSP_Buzzer_Beep(uint16_t ms);

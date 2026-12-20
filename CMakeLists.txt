@@ -47,6 +47,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
     Core/Src/bsp_keypad.c
     Core/Src/bsp_actuator.c
+    Core/Src/app_door.c
 )
 
 # Add include paths
