@@ -10,9 +10,11 @@
 #include "bsp_actuator.h"
 #include "main.h"
 #include "stm32f1xx_hal.h"
+
 #include <stdint.h>
 #include <string.h>
 #include <sys/_intsup.h>
+#include <stdio.h>
 
 /* ============= 参数配置 （按需修改） =========== */
 #define DOOR_DEFAULT_PWD       "123456"
@@ -31,7 +33,7 @@ static uint32_t    s_last_key_tick = 0;    /* 最后一次按键时间戳 */
 static uint32_t    s_heartbeat_tick = 0;   /* 心跳灯时间戳 */
 static uint32_t    s_beep_end_tick = 0;    /* 非阻塞蜂鸣结束时间戳 */
 
-static uint8_t  s_beep_active = 0   /* 1: 正在响，0: 已关闭 */
+static uint8_t  s_beep_active = 0;   /* 1: 正在响，0: 已关闭 */
 
 /* 内部辅助： 触发一次指定时长的非阻塞蜂鸣 */
 static void buzzer_beep(uint32_t duration_ms)
@@ -91,7 +93,7 @@ void App_Door_Task(void)
 
     /* 3. 读取按键（无按键返回 0 或 '\0'） */
     char key = BSP_Keypad_Scan();
-
+    
     /* 4. 状态机主体 */
     switch(s_state) 
     {
@@ -102,12 +104,14 @@ void App_Door_Task(void)
                 {
                     clear_input();
                     s_input_buf[s_input_len++] = key;
+                    printf("[DOOR] Key pressed: %c\r\n", key);
                     s_last_key_tick = now;
                     buzzer_beep(50);
                     enter_state(DOOR_STATE_INPUT);
                 } else if (key == '*')
                 {
                     clear_input();
+                    printf("[DOOR] Key pressed: %c\r\n", key);
                     buzzer_beep(50);
                 }
             }
@@ -131,16 +135,19 @@ void App_Door_Task(void)
                     if(s_input_len < DOOR_PWD_MAX_LEN)
                     {
                         s_input_buf[s_input_len++] = key;
+                        printf("[DOOR] Key pressed: %c\r\n", key);
                         buzzer_beep(50);
                     }
                 } else if(key == '*')
                 {
                     /* 清空并返回待机 */
                     clear_input();
+                    printf("[DOOR] Key pressed: %c\r\n", key);
                     buzzer_beep(100);
                     enter_state(DOOR_STATE_IDLE);
                 } else if(key == '#')
                 {
+                    printf("[DOOR] Key pressed: %c\r\n", key);
                     /* 确认并校验密码 */
                     s_input_buf[s_input_len] = '\0';
                     if(strcmp(s_input_buf, DOOR_DEFAULT_PWD) == 0)
